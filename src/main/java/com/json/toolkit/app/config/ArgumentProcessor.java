@@ -11,11 +11,25 @@ import java.io.File;
 
 @Component
 public class ArgumentProcessor implements ApplicationRunner {
+    private final ObjectMapper jsonMapper;
+
+    public ArgumentProcessor(ObjectMapper jsonMapper) {
+        this.jsonMapper = jsonMapper;
+    }
+
     @Override
     public void run(ApplicationArguments args) {
         String jsonFilePath =  args.getOptionValues("jsonFile").get(0);
+        if (jsonFilePath == null || jsonFilePath.isEmpty()){
+            System.out.println("Please provide --jsonFile=<path>");
+            return;
+        }
+
         File jsonFile = new File(jsonFilePath);
-        ObjectMapper jsonMapper = new ObjectMapper();
+        if (!jsonFile.isFile() || !jsonFile.exists()){
+            System.out.println("File does not exist: " + jsonFilePath);
+            return;
+        }
 
         try {
             JsonNode jsonNode = jsonMapper.readTree(jsonFile);
@@ -23,8 +37,7 @@ public class ArgumentProcessor implements ApplicationRunner {
                     .writeValueAsString(jsonNode);
             System.out.println("Loaded a valid JSON file: "+prettyJson);
         } catch (JacksonException e) {
-            System.out.println("Invalid JSON: " + e.getMessage());
-
+            System.out.println("JSON processing error: " + e.getOriginalMessage());
         }
     }
 }
