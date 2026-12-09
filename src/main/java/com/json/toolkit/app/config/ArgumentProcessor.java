@@ -18,10 +18,6 @@ public class ArgumentProcessor implements ApplicationRunner {
     @Override
     public void run(ApplicationArguments args) throws Exception {
         List<String> filePaths = args.getOptionValues("jsonFile");
-        if (filePaths != null) {
-            this.jsonProcessorService.process(filePaths);
-        } else {
-            throw new Exception("Please provide a JSON file to process");
-        }
+        System.out.println(this.jsonProcessorService.process(filePaths));
     }
 }
