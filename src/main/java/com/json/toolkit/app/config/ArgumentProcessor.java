@@ -8,6 +8,7 @@ import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.ObjectMapper;
 
 import java.io.File;
+import java.util.List;
 
 @Component
 public class ArgumentProcessor implements ApplicationRunner {
@@ -19,9 +20,15 @@ public class ArgumentProcessor implements ApplicationRunner {
 
     @Override
     public void run(ApplicationArguments args) {
-        String jsonFilePath =  args.getOptionValues("jsonFile").get(0);
-        if (jsonFilePath == null || jsonFilePath.isEmpty()){
+        List<String> filePaths = args.getOptionValues("jsonFile");
+
+        if (filePaths == null || filePaths.isEmpty()) {
             System.out.println("Please provide --jsonFile=<path>");
+            return;
+        }
+        String jsonFilePath =  filePaths.get(0);
+        if (jsonFilePath.isBlank()) {
+            System.out.println("JSON file path cannot be empty");
             return;
         }
 
@@ -33,6 +40,10 @@ public class ArgumentProcessor implements ApplicationRunner {
 
         try {
             JsonNode jsonNode = jsonMapper.readTree(jsonFile);
+            if (jsonNode == null || jsonNode.isEmpty()) {
+                System.out.println("Invalid JSON: File is empty");
+                return;
+            }
             String prettyJson = jsonMapper.writerWithDefaultPrettyPrinter()
                     .writeValueAsString(jsonNode);
             System.out.println("Loaded a valid JSON file: "+prettyJson);
