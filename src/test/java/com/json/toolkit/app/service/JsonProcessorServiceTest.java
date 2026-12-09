@@ -1,33 +1,32 @@
-package com.json.toolkit.app.config;
+package com.json.toolkit.app.service;
 
+import com.json.toolkit.app.service.JsonProcessorService;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 import org.springframework.boot.ApplicationArguments;
+import tools.jackson.databind.ObjectMapper;
 
 import java.io.ByteArrayOutputStream;
 import java.io.File;
-import java.io.IOException;
 import java.io.PrintStream;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Path;
 import java.util.List;
-import tools.jackson.databind.ObjectMapper;
 
-
-import static org.junit.jupiter.api.Assertions.*;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 
-class ArgumentProcessorTest {
+class JsonProcessorServiceTest {
     @TempDir
     Path tempDir;
 
-    private ArgumentProcessor processor;
+    private JsonProcessorService jsonProcessorService;
 
     @BeforeEach
-    void initializeProcessor(){
-        processor = new ArgumentProcessor(new ObjectMapper());
+    void initializeProcessor() {
+        jsonProcessorService = new JsonProcessorService(new ObjectMapper());
     }
 
     @Test
@@ -48,8 +47,8 @@ class ArgumentProcessorTest {
     void shouldHandleMissingArgument() throws Exception {
         ApplicationArguments args = mock(ApplicationArguments.class);
         when(args.getOptionValues("jsonFile")).thenReturn(null);
-
-        String output = captureOutput(() -> processor.run(args));
+        List<String> filePaths = args.getOptionValues("jsonFile");
+        String output = captureOutput(() -> jsonProcessorService.process(filePaths));
 
         assertTrue(output.contains("Please provide --jsonFile"));
     }
@@ -101,7 +100,7 @@ class ArgumentProcessorTest {
         when(args.getOptionValues("jsonFile"))
                 .thenReturn(List.of(filePath));
 
-        return captureOutput(() -> processor.run(args));
+        return captureOutput(() -> jsonProcessorService.process(List.of(filePath)));
     }
 
     private String captureOutput(Runnable action) throws Exception {
