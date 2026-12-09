@@ -16,7 +16,7 @@ public class ArgumentProcessor implements ApplicationRunner {
     }
 
     @Override
-    public void run(ApplicationArguments args) throws Exception {
+    public void run(ApplicationArguments args) {
         List<String> filePaths = args.getOptionValues("jsonFile");
         System.out.println(this.jsonProcessorService.process(filePaths));
     }
